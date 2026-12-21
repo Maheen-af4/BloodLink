@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard — BloodLink{% endblock %}
+{% block content %}
+<h1>Welcome, {{ current_user.name }} ({{ current_user.blood_group }})</h1>
+<p class="subtitle">City: {{ current_user.city }} • CNIC: {{ current_user.cnic_masked }} • Status: {{ 'Eligible' if current_user.is_eligible() else 'Not Eligible' }}</p>
+{% if my_accepted %}
+<section class="card">
+  <h2>Your Active Visit Codes</h2>
+  {% for a in my_accepted %}
+    <div class="alert alert-success">
+      <strong>{{ a.hospital_name }}</strong> ({{ a.blood_group }}) — Visit Code: <strong style="font-size:1.2rem;">{{ a.visit_code }}</strong>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+<h2>Matching Live Blood Requests</h2>
+<div class="grid-2">
+  {% for r in requests_list %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span class="badge badge-{{ r.urgency.lower() }}">{{ r.urgency.upper() }}</span>
+      <span class="chip chip-{{ 'open' if r.status=='Open' else 'partly' }}">{{ r.status }}</span>
+    </div>
+    <h3>{{ r.blood_group }} Blood Needed ({{ r.units_needed - r.units_filled }} units left)</h3>
+    <p class="subtitle">{{ r.hospital_name }} — {{ r.address }}<br/>Needed by: {{ r.needed_by }}</p>
+    <div class="grid-2">
+      <form method="POST" action="{{ url_for('donor_accept', req_id=r.id) }}"><button class="btn btn-primary btn-full" type="submit">Accept</button></form>
+      <form method="POST" action="{{ url_for('donor_decline', req_id=r.id) }}"><button class="btn btn-secondary btn-full" type="submit">Decline</button></form>
+    </div>
+  </div>
+  {% else %}
+  <div class="card"><p>No matching open requests in {{ current_user.city }} right now.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

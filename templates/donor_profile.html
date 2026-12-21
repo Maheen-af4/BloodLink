@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Donor Profile — BloodLink{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <section class="card">
+    <h1>Donor Profile & Availability</h1>
+    <p class="subtitle">Masked CNIC: {{ current_user.cnic_masked }}</p>
+    <form method="POST">
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select name="blood_group">
+          {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+            <option {{ 'selected' if current_user.blood_group == g else '' }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Phone</label><input type="tel" name="phone" value="{{ current_user.phone }}" required /></div>
+      <div class="form-group"><label>City</label><input type="text" name="city" value="{{ current_user.city }}" required /></div>
+      <div class="form-group"><label><input type="checkbox" name="is_available" {{ 'checked' if current_user.is_available else '' }} /> Available to donate</label></div>
+      <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

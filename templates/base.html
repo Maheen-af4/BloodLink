@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BloodLink{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('start') }}" class="brand"><span class="brand-drop">🩸</span> BloodLink</a>
+      <nav class="desktop-nav">
+        {% if current_user %}
+          {% for label, link, icon in current_user.get_menu_items() %}
+            <a href="{{ link }}" class="{{ 'active' if request.path == link else '' }}">
+              {{ icon }} {{ label }}
+              {% if label == 'Notifications' %}
+                <span class="badge badge-critical" id="liveUnread">{{ unread_count }}</span>
+              {% endif %}
+            </a>
+          {% endfor %}
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log In</a>
+          <a href="{{ url_for('signup') }}" class="btn btn-primary" style="color:#fff;">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if current_user %}
+  <nav class="bottom-nav">
+    {% for label, link, icon in current_user.get_menu_items() %}
+      <a href="{{ link }}" class="{{ 'active' if request.path == link else '' }}"><span>{{ icon }}</span>{{ label.split(' ')[0] }}</a>
+    {% endfor %}
+    <a href="{{ url_for('logout') }}"><span>🚪</span>Exit</a>
+  </nav>
+  <script>
+    setInterval(() => {
+      fetch('/api/live').then(r => r.json()).then(d => {
+        const el = document.getElementById('liveUnread');
+        if (el) el.textContent = d.unread;
+      }).catch(() => {});
+    }, 5000);
+  </script>
+  {% endif %}
+</body>
+</html>

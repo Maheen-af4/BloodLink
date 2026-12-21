@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — BloodLink{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <section class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">One account per unique 13-digit CNIC.</p>
+    <form method="POST">
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role" id="roleSel" onchange="toggleRole()">
+          <option value="donor" {{ 'selected' if default_role=='donor' else '' }}>Donor</option>
+          <option value="hospital" {{ 'selected' if default_role=='hospital' else '' }}>Hospital / Blood Bank</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Full Name</label><input type="text" name="name" required /></div>
+      <div class="form-group"><label>CNIC (XXXXX-XXXXXXX-X)</label><input type="text" name="cnic" placeholder="37405-1234567-1" required /></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" required /></div>
+      <div class="form-group"><label>Password (8+ chars, 1 digit)</label><input type="password" name="password" required /></div>
+      <div class="form-group">
+        <label>City</label>
+        <select name="city" required>
+          <option>Rawalpindi</option><option>Islamabad</option><option>Lahore</option><option>Karachi</option>
+        </select>
+      </div>
+      <div id="donorBox">
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select name="blood_group">
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Phone</label><input type="tel" name="phone" placeholder="0300-1234567" /></div>
+      </div>
+      <div id="hospBox" class="hidden">
+        <div class="form-group"><label>Hospital Name</label><input type="text" name="hospital_name" /></div>
+        <div class="form-group"><label>Hospital Address</label><input type="text" name="address" /></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+    </form>
+  </section>
+</div>
+<script>
+  function toggleRole() {
+    const h = document.getElementById('roleSel').value === 'hospital';
+    document.getElementById('donorBox').classList.toggle('hidden', h);
+    document.getElementById('hospBox').classList.toggle('hidden', !h);
+  }
+  toggleRole();
+</script>
+{% endblock %}

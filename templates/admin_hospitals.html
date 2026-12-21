@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Verify Hospitals — BloodLink{% endblock %}
+{% block content %}
+<h1>Verify Hospitals</h1>
+<section class="card">
+  <table>
+    <tr><th>Hospital</th><th>City</th><th>Status</th><th>Action</th></tr>
+    {% for h in hospitals %}
+    <tr>
+      <td><strong>{{ h.hospital_name }}</strong><br/><span class="field-hint">{{ h.rep_name }} ({{ h.email }})</span></td>
+      <td>{{ h.city }}</td>
+      <td>{{ 'Verified' if h.is_verified else 'Unverified' }}</td>
+      <td>
+        <form method="POST">
+          <input type="hidden" name="hospital_id" value="{{ h.id }}" />
+          <input type="hidden" name="verify" value="{{ 0 if h.is_verified else 1 }}" />
+          <button class="btn {{ 'btn-secondary' if h.is_verified else 'btn-success' }}" type="submit">
+            {{ 'Revoke' if h.is_verified else 'Verify' }}
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

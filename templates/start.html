@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}BloodLink — Start{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <section class="card" style="text-align:center;">
+    <span class="badge badge-critical" style="margin-bottom:10px;">LIVE BLOOD COORDINATION</span>
+    <h1>Connect Hospitals with Eligible Donors</h1>
+    <p class="subtitle">Automatic compatibility, 90-day eligibility checks, and live updates every 5 seconds.</p>
+    <div class="grid-2" style="margin-top:16px;">
+      <a href="{{ url_for('signup', role='donor') }}" class="btn btn-primary btn-full">Sign Up as Donor</a>
+      <a href="{{ url_for('signup', role='hospital') }}" class="btn btn-normal btn-full">Sign Up as Hospital</a>
+    </div>
+    <a href="{{ url_for('login') }}" class="btn btn-secondary btn-full" style="margin-top:12px;">Log In (Donor / Hospital / Admin)</a>
+  </section>
+</div>
+{% endblock %}

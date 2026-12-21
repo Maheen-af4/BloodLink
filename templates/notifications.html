@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Notifications — BloodLink{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<section class="card">
+  {% for n in items %}
+    <div style="border-bottom:1px solid var(--border); padding:12px 0;"><strong>{{ n.message }}</strong><div class="field-hint">{{ n.created_at }} • Email status: {{ n.email_status }}</div></div>
+  {% else %}
+    <p class="subtitle">No notifications yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}
