@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Donor Profile — BloodLink{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <section class="card">
+    <h1>Donor Profile & Availability</h1>
+    <p class="subtitle">Masked CNIC: {{ current_user.cnic_masked }}</p>
+
+    <div style="padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; border: 1px solid {{ '#bbf7d0' if current_user.is_eligible() else '#fecaca' }}; background: {{ '#f0fdf4' if current_user.is_eligible() else '#fef2f2' }}; color: {{ '#166534' if current_user.is_eligible() else '#991b1b' }};">
+      <strong>Eligibility Status: {{ 'Eligible' if current_user.is_eligible() else 'Not Eligible' }}</strong><br />
+      <span>{{ current_user.eligibility_reason() }}</span>
+      {% if current_user.last_donation_date %}
+        <div style="font-size: 0.85em; margin-top: 4px; opacity: 0.85;">
+          Last confirmed donation: {{ current_user.last_donation_date[:10] }} (managed automatically by system)
+        </div>
+      {% endif %}
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select name="blood_group">
+          {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+            <option {{ 'selected' if current_user.blood_group == g else '' }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Phone</label><input type="tel" name="phone" value="{{ current_user.phone }}" required /></div>
+      <div class="form-group"><label>City</label><input type="text" name="city" value="{{ current_user.city }}" required /></div>
+      <div class="form-group"><label><input type="checkbox" name="is_available" {{ 'checked' if current_user.is_available else '' }} /> Available to donate</label></div>
+      <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

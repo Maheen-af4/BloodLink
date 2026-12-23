@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BloodLink — Interactive High-Fidelity Prototype</title>
+<style>
+  :root {
+    --brand-critical: #C62828;
+    --brand-critical-dark: #9E1F1F;
+    --urgent: #F9A825;
+    --normal: #1565C0;
+    --success: #2E7D32;
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --text: #212121;
+    --text-muted: #5F6368;
+    --border: #E0E0E0;
+    --chip-closed: #616161;
+    --chip-expired: #9E9E9E;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background: #1E1E24;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Prototype Preview Toolbar (Figma-style) */
+  .proto-bar {
+    background: #141418;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #2D2D35;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+  }
+  .proto-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .proto-pill {
+    background: var(--brand-critical);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .proto-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .proto-select {
+    background: #26262E;
+    color: #fff;
+    border: 1px solid #3C3C47;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.88rem;
+    min-height: 36px;
+    cursor: pointer;
+  }
+  .viewport-toggle {
+    display: inline-flex;
+    background: #26262E;
+    border-radius: 6px;
+    padding: 2px;
+    border: 1px solid #3C3C47;
+  }
+  .viewport-toggle button {
+    background: transparent;
+    color: #B0B0BC;
+    border: none;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .viewport-toggle button.active {
+    background: var(--brand-critical);
+    color: #fff;
+  }
+
+  /* Stage Container */
+  .stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 20px 12px 40px;
+  }
+  .device-frame {
+    width: 100%;
+    max-width: 1120px;
+    background: var(--bg);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    min-height: 760px;
+    position: relative;
+    transition: max-width 0.25s ease;
+  }
+  .device-frame.mobile-mode {
+    max-width: 360px;
+    border: 8px solid #111;
+    border-radius: 28px;
+    min-height: 740px;
+  }
+
+  /* App Topbar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--brand-critical);
+    font-weight: 800;
+    font-size: 1.2rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .brand-drop {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--brand-critical); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .desktop-nav button {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .desktop-nav button:hover, .desktop-nav button.active {
+    background: #FDECEA;
+    color: var(--brand-critical);
+  }
+  .device-frame.mobile-mode .desktop-nav { display: none; }
+
+  /* App Main */
+  .app-main {
+    flex: 1;
+    padding: 20px 18px 84px;
+    overflow-y: auto;
+  }
+  .narrow { max-width: 500px; margin: 0 auto; }
+
+  /* Mobile Bottom Nav */
+  .bottom-nav {
+    display: none;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    justify-content: space-around;
+    padding: 4px 0;
+    position: sticky;
+    bottom: 0;
+  }
+  .device-frame.mobile-mode .bottom-nav { display: flex; }
+  .bottom-nav button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bottom-nav button.active { color: var(--brand-critical); }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .device-frame.mobile-mode .grid-2 { grid-template-columns: 1fr; }
+
+  h1 { font-size: 1.45rem; margin-bottom: 6px; }
+  h2 { font-size: 1.15rem; margin-bottom: 10px; }
+  h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .subtitle { color: var(--text-muted); font-size: 0.94rem; margin-bottom: 16px; }
+
+  /* Buttons (>= 44px per SDS) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-full { width: 100%; }
+  .btn-primary { background: var(--brand-critical); color: #fff; }
+  .btn-primary:hover { background: var(--brand-critical-dark); }
+  .btn-normal { background: var(--normal); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+
+  /* Form Controls */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.92rem; }
+  input, select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #BDBDBD;
+    border-radius: 8px;
+    font-size: 0.96rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field-error { color: var(--brand-critical); font-size: 0.84rem; margin-top: 4px; font-weight: 500; }
+  .field-hint { color: var(--text-muted); font-size: 0.84rem; margin-top: 4px; }
+
+  /* Alerts */
+  .alert {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    border-left: 4px solid;
+    font-size: 0.94rem;
+  }
+  .alert-error { background: #FDECEA; border-color: var(--brand-critical); color: #8E1B1B; }
+  .alert-warning { background: #FFF8E1; border-color: var(--urgent); color: #7A5200; }
+  .alert-success { background: #E8F5E9; border-color: var(--success); color: #1B5E20; }
+  .alert-info { background: #E3F2FD; border-color: var(--normal); color: #0D47A1; }
+
+  /* Chips & Badges */
+  .chip, .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .chip-open { background: var(--normal); }
+  .chip-partly { background: var(--urgent); color: #212121; }
+  .chip-fulfilled { background: var(--success); }
+  .chip-closed { background: var(--chip-closed); }
+  .chip-expired { background: var(--chip-expired); color: #212121; }
+  .badge-critical { background: var(--brand-critical); }
+  .badge-urgent { background: var(--urgent); color: #212121; }
+  .badge-normal { background: var(--normal); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .stat-num { font-size: 2rem; font-weight: 800; }
+  .live-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Figma-style Interactive Prototype Toolbar -->
+<div class="proto-bar">
+  <div class="proto-title">
+    <span class="proto-pill">High-Fidelity Prototype</span>
+    <span>BloodLink — Live Blood Donation Coordinator (SDS Section 5)</span>
+  </div>
+  <div class="proto-controls">
+    <select id="screenPicker" class="proto-select" onchange="go(this.value)">
+      <optgroup label="Entry & Auth">
+        <option value="start">1. Start Page (Role Selection)</option>
+        <option value="signup">2. Sign Up (Unique CNIC)</option>
+        <option value="email_confirm">3. Email Confirmation</option>
+        <option value="login">4. Login (CNIC + Email + Password)</option>
+      </optgroup>
+      <optgroup label="Donor Flow">
+        <option value="donor_dashboard">5. Donor Dashboard (Live Requests)</option>
+        <option value="donor_history">6. Donor History, Badges & Certificate</option>
+        <option value="donor_profile">7. Donor Profile & Availability</option>
+        <option value="notifications">8. Notifications (In-App & Email Status)</option>
+      </optgroup>
+      <optgroup label="Hospital Flow">
+        <option value="hospital_dashboard">9. Hospital Dashboard & Low Stock</option>
+        <option value="hospital_post">10. Post Blood Request</option>
+        <option value="hospital_detail">11. Request Detail & Confirm Visit Code</option>
+        <option value="hospital_stock">12. Blood Stock Management</option>
+        <option value="error_403">13. HTTP 403 — Unverified Hospital</option>
+      </optgroup>
+      <optgroup label="Admin Flow">
+        <option value="admin_dashboard">14. Admin Dashboard</option>
+        <option value="admin_hospitals">15. Verify Hospitals</option>
+        <option value="admin_users">16. Manage Users</option>
+        <option value="admin_reports">17. System Reports</option>
+      </optgroup>
+    </select>
+
+    <div class="viewport-toggle">
+      <button id="btnDesktop" class="active" onclick="setMode('desktop')">Desktop (1120px)</button>
+      <button id="btnMobile" onclick="setMode('mobile')">Mobile (360px)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Device Preview Frame -->
+<div class="stage">
+  <div id="deviceFrame" class="device-frame">
+    <!-- Dynamic Role-Based Topbar -->
+    <header class="topbar">
+      <a class="brand" onclick="go('start')"><span class="brand-drop">🩸</span> BloodLink</a>
+      <nav id="desktopNav" class="desktop-nav"></nav>
+    </header>
+
+    <main class="app-main">
+
+      <!-- 1. START -->
+      <section id="screen-start" class="screen active">
+        <div class="narrow">
+          <div class="card" style="text-align:center; padding:28px 20px;">
+            <span class="badge badge-critical" style="margin-bottom:10px;">LIVE BLOOD COORDINATION</span>
+            <h1>Connect Hospitals with Eligible Donors</h1>
+            <p class="subtitle">Automatic compatibility, 90-day eligibility checks, and live updates every 5 seconds.</p>
+            <div class="grid-2" style="margin-top:16px;">
+              <button class="btn btn-primary btn-full" onclick="go('signup')">Sign Up as Donor</button>
+              <button class="btn btn-normal btn-full" onclick="go('signup')">Sign Up as Hospital</button>
+            </div>
+            <button class="btn btn-secondary btn-full" style="margin-top:12px;" onclick="go('login')">Log In (Donor / Hospital / Admin)</button>
+          </div>
+          <div class="card">
+            <h2>SDS Visual Style Tokens</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+              <span class="badge badge-critical">CRITICAL #C62828</span>
+              <span class="badge badge-urgent">URGENT #F9A825</span>
+              <span class="badge badge-normal">NORMAL #1565C0</span>
+              <span class="chip chip-fulfilled">Fulfilled #2E7D32</span>
+              <span class="chip chip-closed">Closed</span>
+              <span class="chip chip-expired">Expired</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SIGN UP -->
+      <section id="screen-signup" class="screen">
+        <div class="narrow">
+          <div class="card">
+            <h1>Create Account</h1>
+            <p class="subtitle">One account per unique 13-digit CNIC (stored hashed & displayed masked).</p>
+            <div class="form-group">
+              <label>Role</label>
+              <select><option>Donor</option><option>Hospital / Blood Bank</option></select>
+            </div>
+            <div class="form-group"><label>Full Name</label><input type="text" value="Maheen Akbar" /></div>
+            <div class="form-group">
+              <label>CNIC (13 digits)</label>
+              <input type="text" value="37405-1111111-1" />
+              <div class="field-hint">Format: XXXXX-XXXXXXX-X</div>
+            </div>
+            <div class="form-group"><label>Email Address</label><input type="email" value="donor@bloodlink.pk" /></div>
+            <div class="form-group"><label>Password</label><input type="password" value="Blood1234" /><div class="field-hint">At least 8 characters with at least 1 digit.</div></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Blood Group</label><select><option>O-</option><option>A+</option><option>B+</option></select></div>
+              <div class="form-group"><label>City</label><select><option>Rawalpindi</option><option>Islamabad</option></select></div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="go('email_confirm')">Create Account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EMAIL CONFIRM -->
+      <section id="screen-email_confirm" class="screen">
+        <div class="narrow">
+          <div class="card" style="text-align:center; padding:28px 20px;">
+            <div style="font-size:2.4rem; margin-bottom:8px;">✉️</div>
+            <h1>Verify Your Email</h1>
+            <p class="subtitle">We sent a confirmation link to <strong>donor@bloodlink.pk</strong>. Email notifications are sent only to verified addresses (FR-22).</p>
+            <button class="btn btn-success btn-full" style="margin-bottom:10px;" onclick="go('login')">Simulate Clicking Confirmation Link</button>
+            <button class="btn btn-secondary btn-full" onclick="go('login')">Go to Login</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LOGIN -->
+      <section id="screen-login" class="screen">
+        <div class="narrow">
+          <div class="card">
+            <h1>Log In to BloodLink</h1>
+            <p class="subtitle">CNIC, Email, and Password are all required (locks 10 min after 5 failed attempts).</p>
+            <div class="form-group"><label>CNIC</label><input type="text" value="37405-1111111-1" /></div>
+            <div class="form-group"><label>Email</label><input type="email" value="donor@bloodlink.pk" /></div>
+            <div class="form-group"><label>Password</label><input type="password" value="Blood1234" /></div>
+            <button class="btn btn-primary btn-full" onclick="go('donor_dashboard')">Log In as Donor</button>
+            <div class="grid-2" style="margin-top:10px;">
+              <button class="btn btn-normal btn-full" onclick="go('hospital_dashboard')">Demo: Hospital</button>
+              <button class="btn btn-secondary btn-full" onclick="go('admin_dashboard')">Demo: Admin</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DONOR DASHBOARD -->
+      <section id="screen-donor_dashboard" class="screen">
+        <div id="donorAcceptBanner" class="alert alert-success" style="display:none;">
+          Request accepted! Your 6-digit visit code is <strong>265684</strong>. Show it at Holy Family Hospital.
+        </div>
+        <h1>Welcome, Maheen Akbar (O-)</h1>
+        <p class="subtitle"><span class="live-dot"></span>Live polling every 5s • City: Rawalpindi • CNIC: 37405-*******-1 • Status: <strong>Eligible</strong></p>
+
+        <div id="donorVisitCard" class="card" style="display:none;">
+          <h2>Your Active Visit Code</h2>
+          <div class="alert alert-success" style="margin-bottom:0;">
+            <strong>Holy Family Hospital</strong> (A+) — Visit Code: <strong style="font-size:1.25rem;">265684</strong>
+          </div>
+        </div>
+
+        <h2>Matching Live Blood Requests</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span class="badge badge-critical">CRITICAL</span>
+              <span class="chip chip-open">Open</span>
+            </div>
+            <h3>A+ Blood Needed (2 units left)</h3>
+            <p class="subtitle">Holy Family Hospital — Satellite Town, Rawalpindi<br/>Needed by: 2026-12-22 10:09</p>
+            <div class="grid-2">
+              <button class="btn btn-primary btn-full" onclick="acceptRequest()">Accept</button>
+              <button class="btn btn-secondary btn-full" onclick="alert('Request declined in prototype.')">Decline</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span class="badge badge-urgent">URGENT</span>
+              <span class="chip chip-partly">Partly Filled</span>
+            </div>
+            <h3>O- Blood Needed (1 unit left)</h3>
+            <p class="subtitle">Benazir Bhutto Hospital — Murree Road, Rawalpindi<br/>Needed by: 2026-12-22 18:00</p>
+            <div class="grid-2">
+              <button class="btn btn-primary btn-full" onclick="acceptRequest()">Accept</button>
+              <button class="btn btn-secondary btn-full" onclick="alert('Request declined in prototype.')">Decline</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. DONOR HISTORY & BADGES -->
+      <section id="screen-donor_history" class="screen">
+        <h1>Donation History, Badges & Certificates</h1>
+        <p class="subtitle">Only donations confirmed with a 6-digit visit code count toward badges (FR-6).</p>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Milestone Badges</h2>
+            <div class="alert alert-success">
+              🏅 <strong>1st Donation Milestone</strong><br/>
+              Certificate #: <code>BL-1-1-4829</code> • Awarded 2026-12-21
+              <div style="margin-top:8px;"><button class="btn btn-secondary" onclick="alert('PDF Certificate generated on demand by BadgeService (FR-6).')">Download PDF Certificate</button></div>
+            </div>
+            <p class="field-hint">Next milestone: 3rd Confirmed Donation Badge</p>
+          </div>
+          <div class="card">
+            <h2>Confirmed Donations</h2>
+            <table>
+              <tr><th>Hospital</th><th>Group</th><th>Confirmed</th></tr>
+              <tr><td><strong>Holy Family Hospital</strong></td><td>A+</td><td>2026-12-21</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. DONOR PROFILE -->
+      <section id="screen-donor_profile" class="screen">
+        <div class="narrow">
+          <div class="card">
+            <h1>Donor Profile & Availability</h1>
+            <p class="subtitle">Masked CNIC: <code>37405-*******-1</code> (never shown to other users)</p>
+            <div class="form-group"><label>Blood Group</label><select><option selected>O-</option><option>A+</option><option>B+</option></select></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" value="0300-1234567" /><div class="field-hint">Shared with a hospital only after you accept (NFR-6).</div></div>
+            <div class="form-group"><label>City</label><input type="text" value="Rawalpindi" /></div>
+            <div class="form-group"><label><input type="checkbox" checked style="width:auto; min-height:auto;" /> Available to donate (ON)</label></div>
+            <button class="btn btn-primary btn-full" onclick="alert('Profile saved!')">Save Profile</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. NOTIFICATIONS -->
+      <section id="screen-notifications" class="screen">
+        <h1>Notifications</h1>
+        <div class="card">
+          <div style="border-bottom:1px solid var(--border); padding:12px 0;">
+            <strong>Thank You for Donating Blood!: Holy Family Hospital confirmed your donation. Thank you for saving a life!</strong>
+            <div class="field-hint">2026-12-21 22:48 • Email status: Sent (SPF/DKIM)</div>
+          </div>
+          <div style="border-bottom:1px solid var(--border); padding:12px 0;">
+            <strong>Your BloodLink 6-Digit Visit Code: Show visit code 265684 at Holy Family Hospital.</strong>
+            <div class="field-hint">2026-12-21 22:35 • Email status: Sent</div>
+          </div>
+          <div style="padding:12px 0;">
+            <strong>[CRITICAL] A+ Blood Needed: Holy Family Hospital needs 2 unit(s) of A+ blood.</strong>
+            <div class="field-hint">2026-12-21 22:30 • Email status: Sent</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. HOSPITAL DASHBOARD -->
+      <section id="screen-hospital_dashboard" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h1>Holy Family Hospital</h1>
+            <p class="subtitle">Satellite Town, Rawalpindi • <strong>Verified</strong></p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="go('hospital_post')">+ Post Blood Request</button>
+            <button class="btn btn-secondary" onclick="go('error_403')">Preview 403 (Unverified)</button>
+          </div>
+        </div>
+        <div class="alert alert-warning">
+          <strong>Low Stock Warning (&lt; 5 units):</strong> O- (3 units remaining)
+        </div>
+        <h2>Your Blood Requests</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span class="badge badge-critical">CRITICAL</span>
+              <span id="hospStatusChip" class="chip chip-open">Open</span>
+            </div>
+            <h3 id="hospFilledTitle">A+ — 0 / 2 units filled</h3>
+            <p class="subtitle">Needed by: 2026-12-22 10:09</p>
+            <button class="btn btn-normal btn-full" onclick="go('hospital_detail')">Manage & Confirm Visit Code</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. POST BLOOD REQUEST -->
+      <section id="screen-hospital_post" class="screen">
+        <div class="narrow">
+          <div class="card">
+            <h1>Post Blood Request</h1>
+            <div class="form-group"><label>Blood Group</label><select><option>A+</option><option>O-</option><option>B+</option></select></div>
+            <div class="form-group"><label>Units Needed (1–10)</label><input type="number" value="2" min="1" max="10" /></div>
+            <div class="form-group"><label>Urgency</label><select><option>Critical</option><option>Urgent</option><option>Normal</option></select></div>
+            <div class="form-group"><label>Needed By (Future Date & Time)</label><input type="text" value="2026-12-22 10:09" /></div>
+            <button class="btn btn-primary btn-full" onclick="go('hospital_dashboard')">Post & Notify Matching Donors</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. HOSPITAL REQUEST DETAIL -->
+      <section id="screen-hospital_detail" class="screen">
+        <div id="confirmSuccessBanner" class="alert alert-success" style="display:none;">
+          Donation confirmed! Stock updated (+1 A+) and thank-you notification sent to donor.
+        </div>
+        <h1>A+ Request (<span id="detailCount">0</span>/2 Filled)</h1>
+        <p class="subtitle">Urgency: Critical • Status: <strong id="detailStatus">Open</strong></p>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Confirm Donation (6-Digit Visit Code)</h2>
+            <div class="form-group"><label>Visit Code</label><input id="protoCode" type="text" value="265684" /></div>
+            <div class="form-group"><label>Personal Thank-You Line</label><input type="text" value="Thank you for saving a life today!" /></div>
+            <button class="btn btn-success btn-full" onclick="confirmDonation()">Confirm Donation</button>
+            <button class="btn btn-secondary btn-full" style="margin-top:10px;" onclick="alert('Request closed & pending donors notified.')">Close Request</button>
+          </div>
+          <div class="card">
+            <h2>Responding Donors</h2>
+            <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+              <strong>Maheen Akbar</strong> (O-) — <em id="donorRowStatus">Accepted</em><br/>
+              <span class="field-hint">Phone: 0300-1234567 (visible after acceptance)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. HOSPITAL BLOOD STOCK -->
+      <section id="screen-hospital_stock" class="screen">
+        <h1>Blood Stock Management</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Stock Entry</h2>
+            <div class="form-group"><label>Blood Group</label><select><option>A+</option><option>O-</option></select></div>
+            <div class="form-group"><label>Units</label><input type="number" value="1" /></div>
+            <div class="form-group"><label>Expiry Date</label><input type="text" value="2027-02-01" /></div>
+            <button class="btn btn-primary btn-full" onclick="alert('Stock entry added!')">Add Stock</button>
+          </div>
+          <div class="card">
+            <h2>Current Inventory</h2>
+            <table>
+              <tr><th>Group</th><th>Units</th><th>Expiry</th></tr>
+              <tr><td><strong>O-</strong> <span class="badge badge-urgent">LOW</span></td><td>3</td><td>2027-01-10</td></tr>
+              <tr><td><strong>A+</strong></td><td>1</td><td>2027-02-01</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. HTTP 403 -->
+      <section id="screen-error_403" class="screen">
+        <div class="narrow">
+          <div class="card" style="text-align:center; padding:32px 20px;">
+            <span class="badge badge-critical">HTTP 403 FORBIDDEN</span>
+            <h1 style="margin-top:12px;">Awaiting Admin Verification</h1>
+            <p class="subtitle">Your hospital account is currently <strong>Unverified</strong> and cannot post blood requests until an Admin approves it (FR-7, FR-21).</p>
+            <button class="btn btn-primary" onclick="go('hospital_dashboard')">Return to Hospital Dashboard</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. ADMIN DASHBOARD -->
+      <section id="screen-admin_dashboard" class="screen">
+        <h1>Admin Dashboard</h1>
+        <div class="grid-2">
+          <div class="card"><h2>Total Users</h2><div class="stat-num">4</div></div>
+          <div class="card"><h2>Pending Hospitals</h2><div class="stat-num" style="color:var(--brand-critical);">1</div></div>
+          <div class="card"><h2>Open Requests</h2><div class="stat-num" style="color:var(--normal);">1</div></div>
+          <div class="card"><h2>Confirmed Donations</h2><div class="stat-num" style="color:var(--success);">1</div></div>
+        </div>
+      </section>
+
+      <!-- 15. ADMIN VERIFY HOSPITALS -->
+      <section id="screen-admin_hospitals" class="screen">
+        <h1>Verify Hospitals</h1>
+        <div class="card">
+          <table>
+            <tr><th>Hospital</th><th>City</th><th>Status</th><th>Action</th></tr>
+            <tr>
+              <td><strong>Holy Family Hospital</strong><br/><span class="field-hint">Dr. Ahmed Khan</span></td>
+              <td>Rawalpindi</td>
+              <td><span class="chip chip-fulfilled">Verified</span></td>
+              <td><button class="btn btn-secondary">Revoke</button></td>
+            </tr>
+            <tr>
+              <td><strong>Rawal Care Clinic</strong><br/><span class="field-hint">Dr. Sara Ali</span></td>
+              <td>Rawalpindi</td>
+              <td><span class="chip chip-partly">Unverified</span></td>
+              <td><button class="btn btn-success" onclick="alert('Hospital verified!')">Verify</button></td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <!-- 16. ADMIN MANAGE USERS -->
+      <section id="screen-admin_users" class="screen">
+        <h1>Manage Users</h1>
+        <div class="card">
+          <table>
+            <tr><th>Name</th><th>Role</th><th>Masked CNIC</th><th>Status</th><th>Action</th></tr>
+            <tr><td>Maheen Akbar</td><td>Donor</td><td><code>37405-*******-1</code></td><td>Active</td><td><button class="btn btn-secondary">Deactivate</button></td></tr>
+            <tr><td>Dr. Ahmed Khan</td><td>Hospital</td><td><code>37405-*******-2</code></td><td>Active</td><td><button class="btn btn-secondary">Deactivate</button></td></tr>
+          </table>
+        </div>
+      </section>
+
+      <!-- 17. ADMIN REPORTS -->
+      <section id="screen-admin_reports" class="screen">
+        <h1>System Reports</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Requests by Status</h2>
+            <table>
+              <tr><th>Status</th><th>Count</th></tr>
+              <tr><td>Partly Filled</td><td><strong>1</strong></td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Confirmed Donations by Blood Group</h2>
+            <table>
+              <tr><th>Blood Group</th><th>Donations</th></tr>
+              <tr><td>A+</td><td><strong>1</strong></td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Dynamic Mobile Bottom Nav -->
+    <nav id="bottomNav" class="bottom-nav"></nav>
+  </div>
+</div>
+
+<script>
+  const navConfig = {
+    public: [
+      ['Home', 'start', '🏠'],
+      ['Sign Up', 'signup', '📝'],
+      ['Log In', 'login', '🔐']
+    ],
+    donor: [
+      ['Dashboard', 'donor_dashboard', '🏠'],
+      ['History', 'donor_history', '🏅'],
+      ['Alerts', 'notifications', '🔔'],
+      ['Profile', 'donor_profile', '👤'],
+      ['Logout', 'start', '🚪']
+    ],
+    hospital: [
+      ['Dashboard', 'hospital_dashboard', '🏥'],
+      ['Post', 'hospital_post', '➕'],
+      ['Stock', 'hospital_stock', '🩸'],
+      ['Alerts', 'notifications', '🔔'],
+      ['Logout', 'start', '🚪']
+    ],
+    admin: [
+      ['Dashboard', 'admin_dashboard', '📊'],
+      ['Hospitals', 'admin_hospitals', '✅'],
+      ['Users', 'admin_users', '👥'],
+      ['Reports', 'admin_reports', '📈'],
+      ['Logout', 'start', '🚪']
+    ]
+  };
+
+  function roleFor(screen) {
+    if (screen.startsWith('donor') || screen === 'notifications') return 'donor';
+    if (screen.startsWith('hospital') || screen === 'error_403') return 'hospital';
+    if (screen.startsWith('admin')) return 'admin';
+    return 'public';
+  }
+
+  function renderNav(screen) {
+    const items = navConfig[roleFor(screen)];
+    document.getElementById('desktopNav').innerHTML = items.map(([label, target, icon]) =>
+      `<button class="${target === screen ? 'active' : ''}" onclick="go('${target}')">${icon} ${label}</button>`
+    ).join('');
+    document.getElementById('bottomNav').innerHTML = items.map(([label, target, icon]) =>
+      `<button class="${target === screen ? 'active' : ''}" onclick="go('${target}')"><span>${icon}</span>${label}</button>`
+    ).join('');
+  }
+
+  function go(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('screen-' + screen);
+    if (el) el.classList.add('active');
+    document.getElementById('screenPicker').value = screen;
+    renderNav(screen);
+  }
+
+  function setMode(mode) {
+    const frame = document.getElementById('deviceFrame');
+    frame.classList.toggle('mobile-mode', mode === 'mobile');
+    document.getElementById('btnDesktop').classList.toggle('active', mode === 'desktop');
+    document.getElementById('btnMobile').classList.toggle('active', mode === 'mobile');
+  }
+
+  function acceptRequest() {
+    document.getElementById('donorAcceptBanner').style.display = 'block';
+    document.getElementById('donorVisitCard').style.display = 'block';
+  }
+
+  function confirmDonation() {
+    document.getElementById('confirmSuccessBanner').style.display = 'block';
+    document.getElementById('detailCount').textContent = '1';
+    document.getElementById('detailStatus').textContent = 'Partly Filled';
+    document.getElementById('donorRowStatus').textContent = 'Confirmed';
+    document.getElementById('hospFilledTitle').textContent = 'A+ — 1 / 2 units filled';
+    const chip = document.getElementById('hospStatusChip');
+    chip.textContent = 'Partly Filled';
+    chip.className = 'chip chip-partly';
+  }
+
+  renderNav('start');
+</script>
+</body>
+</html>

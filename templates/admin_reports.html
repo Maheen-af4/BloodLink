@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports — BloodLink{% endblock %}
+{% block content %}
+<h1>System Reports</h1>
+<div class="grid-2">
+  <section class="card">
+    <h2>Requests by Status</h2>
+    <table>
+      <tr><th>Status</th><th>Count</th></tr>
+      {% for r in by_status %}<tr><td>{{ r.status }}</td><td><strong>{{ r.cnt }}</strong></td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Confirmed Donations by Blood Group</h2>
+    <table>
+      <tr><th>Blood Group</th><th>Donations</th></tr>
+      {% for g in by_group %}<tr><td>{{ g.blood_group }}</td><td><strong>{{ g.cnt }}</strong></td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

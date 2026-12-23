@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — BloodLink{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="grid-2">
+  <div class="card"><h2>Total Users</h2><p style="font-size:2rem; font-weight:800;">{{ stats.users }}</p></div>
+  <div class="card"><h2>Pending Hospitals</h2><p style="font-size:2rem; font-weight:800; color:var(--brand-critical);">{{ stats.pending_hospitals }}</p></div>
+  <div class="card"><h2>Open Requests</h2><p style="font-size:2rem; font-weight:800; color:var(--normal);">{{ stats.open_requests }}</p></div>
+  <div class="card"><h2>Confirmed Donations</h2><p style="font-size:2rem; font-weight:800; color:var(--success);">{{ stats.confirmed_donations }}</p></div>
+</div>
+{% endblock %}

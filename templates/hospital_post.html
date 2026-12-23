@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Post Blood Request — BloodLink{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <section class="card">
+    <h1>Post Blood Request</h1>
+    <form method="POST">
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select name="blood_group" required>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Units Needed (1–10)</label><input type="number" name="units" min="1" max="10" value="1" required /></div>
+      <div class="form-group">
+        <label>Urgency</label>
+        <select name="urgency" required>
+          <option>Critical</option><option>Urgent</option><option>Normal</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Needed By (Future Date & Time)</label><input type="datetime-local" name="needed_by" required /></div>
+      <button type="submit" class="btn btn-primary btn-full">Post & Notify Matching Donors</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

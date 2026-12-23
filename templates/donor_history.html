@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}History & Badges — BloodLink{% endblock %}
+{% block content %}
+<h1>Donation History, Badges & Certificates</h1>
+<div class="grid-2">
+  <section class="card">
+    <h2>Milestone Badges</h2>
+    {% for b in badges %}
+      <div class="alert alert-success">🏅 <strong>{{ b.milestone }} Donation Milestone</strong><br/>Certificate #: <code>{{ b.certificate_no }}</code> ({{ b.awarded_at[:10] }})</div>
+    {% else %}
+      <p class="subtitle">Complete your 1st confirmed donation to earn your first badge!</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Confirmed Donations</h2>
+    {% for h in history %}
+      <div style="border-bottom:1px solid var(--border); padding:10px 0;"><strong>{{ h.hospital_name }}</strong> — {{ h.blood_group }}<br/><span class="field-hint">Confirmed on {{ h.confirmed_at[:10] }}</span></div>
+    {% else %}
+      <p class="subtitle">No confirmed donations yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

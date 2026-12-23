@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Hospital Dashboard — BloodLink{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+  <div>
+    <h1>{{ current_user.hospital_name }}</h1>
+    <p class="subtitle">{{ current_user.address }}, {{ current_user.city }} • {{ 'Verified' if current_user.is_verified else 'Unverified' }}</p>
+  </div>
+  <a href="{{ url_for('hospital_post') }}" class="btn btn-primary">+ Post Blood Request</a>
+</div>
+
+{% if low_stock %}
+<div class="alert alert-warning">
+  <strong>Low Stock Warning (&lt; 5 units):</strong>
+  {% for s in low_stock %} {{ s.blood_group }} ({{ s.total }} units) {% endfor %}
+</div>
+{% endif %}
+
+<h2>Your Blood Requests</h2>
+<div class="grid-2">
+  {% for r in reqs %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span class="badge badge-{{ r.urgency.lower() }}">{{ r.urgency.upper() }}</span>
+      <span class="chip chip-{{ 'open' if r.status=='Open' else ('partly' if r.status=='Partly Filled' else ('fulfilled' if r.status=='Fulfilled' else ('closed' if r.status=='Closed' else 'expired'))) }}">{{ r.status }}</span>
+    </div>
+    <h3>{{ r.blood_group }} — {{ r.units_filled }} / {{ r.units_needed }} units filled</h3>
+    <p class="subtitle">Needed by: {{ r.needed_by }}</p>
+    <a href="{{ url_for('hospital_request_detail', req_id=r.id) }}" class="btn btn-normal btn-full">Manage & Confirm Visit Code</a>
+  </div>
+  {% else %}
+  <div class="card"><p>No blood requests posted yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
